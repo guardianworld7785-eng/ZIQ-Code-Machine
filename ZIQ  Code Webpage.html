@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZIQ Code Machine</title>
+<meta name="claude:search" content="An encoder and decoder for the ZIQ secret code, where each letter becomes a letter and a number. Type text or code, convert it and copy the result.">
+
+
+<style>
+:root{
+ --bg:#f1f2fb;--panel:#fff;--panel2:#f7f7ff;--ink:#171a35;--muted:#777b98;
+ --line:#e7e7f2;--accent:#6257e8;--accent2:#9b63ee;--on:#fff;
+ --shadow:0 12px 34px rgba(48,42,110,.10);
+ color-scheme:light;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif
+}
+:root[data-theme="dark"]{
+ --bg:#0d1020;--panel:#171b31;--panel2:#202541;--ink:#f1f0ff;--muted:#a3a6c2;
+ --line:#303653;--accent:#a99cff;--accent2:#bd86ff;--on:#17152a;
+ --shadow:0 12px 34px rgba(0,0,0,.25);color-scheme:dark
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]){
+ --bg:#0d1020;--panel:#171b31;--panel2:#202541;--ink:#f1f0ff;--muted:#a3a6c2;
+ --line:#303653;--accent:#a99cff;--accent2:#bd86ff;--on:#17152a;
+ --shadow:0 12px 34px rgba(0,0,0,.25);color-scheme:dark
+ }}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0 0 auto;height:250px;z-index:-1;background:linear-gradient(135deg,rgba(98,87,232,.18),rgba(155,99,238,.07));pointer-events:none}
+main{width:min(100%,560px);min-height:100vh;margin:auto;padding:0 17px 100px}
+.appbar{display:flex;align-items:center;justify-content:space-between;padding:22px 2px 18px}
+.brand{display:flex;align-items:center;gap:11px}
+.brandmark{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(140deg,var(--accent),var(--accent2));color:white;font-size:21px;box-shadow:0 7px 18px rgba(98,87,232,.25)}
+.brandname{font-size:1.08rem;font-weight:850;letter-spacing:-.035em;line-height:1.15}
+.brandtag{font-size:.68rem;color:var(--muted);letter-spacing:.09em;font-weight:750;margin-top:3px}
+.theme-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
+.hero{padding:10px 3px 19px}
+.hero h1{font-size:clamp(1.7rem,6vw,2.2rem);letter-spacing:-.055em;line-height:1.12;margin:0 0 7px}
+.hero p{margin:0;color:var(--muted);font-size:.9rem}
+#menu{display:none}
+section{background:var(--panel);border:1px solid var(--line);border-radius:23px;padding:19px;margin:0 0 15px;box-shadow:var(--shadow)}
+section[hidden]{display:none}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+h2{font-size:1.08rem;letter-spacing:-.025em;margin:0}
+.eyebrow{font-size:.68rem;color:var(--accent);font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+label{display:block;font-size:.82rem;font-weight:800;margin:0 0 8px}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:15px;padding:13px 14px;background:var(--panel2);color:var(--ink);font: .94rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none;transition:.18s}
+textarea{min-height:126px;resize:vertical}
+#out{background:color-mix(in srgb,var(--accent) 5%,var(--panel2))}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 13%,transparent)}
+#v-home label[for="out"]{margin-top:16px}
+.action-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+button{min-height:44px;padding:10px 16px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on);font:800 .87rem system-ui,sans-serif;cursor:pointer;box-shadow:0 7px 17px color-mix(in srgb,var(--accent) 22%,transparent);transition:transform .16s,filter .16s}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button:active{transform:scale(.98)}
+button.alt{background:var(--panel2);color:var(--accent);border:1px solid var(--line);box-shadow:none}
+#msg,#kmsg,#note{color:var(--muted);font-size:.8rem;min-height:1.2em;margin:10px 1px 0}
+.helper{display:flex;gap:9px;align-items:flex-start;margin-top:15px;padding:11px 12px;border-radius:13px;background:var(--panel2);color:var(--muted);font-size:.78rem}
+.helper b{color:var(--ink)}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;font-family:ui-monospace,monospace}
+li{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 5px;text-align:center;color:var(--ink);font-size:.82rem}
+.big li{font:1.2rem/1.45 system-ui,sans-serif;white-space:pre-line;padding:12px 5px}
+#v-newcode p{color:var(--muted);font-size:.87rem;margin:0 0 15px}
+.bottom-nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,560px);display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--panel) 92%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(18px)}
+.bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;border-radius:13px;text-decoration:none;color:var(--muted);font-size:.65rem;font-weight:750}
+.bottom-nav a .ico{font-size:1.18rem;line-height:1.2}
+.bottom-nav a[aria-current]{background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent)}
+.bottom-nav a:focus-visible,.theme-btn:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+#x{display:none}
+footer{text-align:center;color:var(--muted);font-size:.7rem;padding:4px 0 10px}
+@media(min-width:700px){main{padding-top:12px}.bottom-nav{bottom:18px;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding-bottom:9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+</style>
+
+
+</head>
+<body>
+<main>
+<header class="appbar">
+ <div class="brand"><div class="brandmark">✦</div><div><div class="brandname">ZIQ Code Machine</div><div class="brandtag">PRIVATE CODE STUDIO</div></div></div>
+ <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle theme">◐</button>
+</header>
+<div class="hero"><h1>Make your words<br>unreadable to others.</h1><p>Encode, decode and explore your own secret code.</p></div>
+<details id="menu"><summary>Menu</summary><nav><a href="#home">Code machine</a><a href="#letters">Letters</a><a href="#numbers">Numbers</a><a href="#languages">Languages</a><a href="#newcode">New code</a></nav></details>
+<section id="v-home">
+<div class="section-head"><div><div class="eyebrow">WORKSPACE</div><h2>Code machine</h2></div><span class="eyebrow">ZIQ / 01</span></div>
+<label for="in">YOUR TEXT OR CODE</label><textarea id="in"></textarea>
+<label for="out">RESULT</label><textarea id="out" readonly></textarea>
+<div class="action-row"><button class="alt" id="cp">▢ &nbsp; Copy result</button></div><p id="msg" role="status"></p><div class="helper"><span>✦</span><span><b>Quick tip</b><br>Type normal text to encode it, or paste ZIQ code to decode it automatically.</span></div>
+</section>
+<section id="v-letters" hidden><div class="section-head"><div><div class="eyebrow">REFERENCE</div><h2>Letters and symbols</h2></div></div><ul id="abc"></ul></section>
+<section id="v-numbers" hidden><div class="section-head"><div><div class="eyebrow">REFERENCE</div><h2>Numbers 0 to 9</h2></div></div><ul id="nums"></ul></section>
+<section id="v-languages" hidden><div class="section-head"><div><div class="eyebrow">EXPLORE</div><h2>Languages</h2></div></div><label for="lang">CHOOSE A LANGUAGE</label><select id="lang"></select><div id="pickb" hidden><button id="ab">Alphabet</button><button id="nb">Numbers</button></div><p id="note"></p><ul class="big" id="set"></ul></section>
+<section id="v-newcode" hidden><div class="section-head"><div><div class="eyebrow">CUSTOMIZE</div><h2>New code language</h2></div></div><p>Each key makes a different code. To decode a message, use the same key. Key 0 is the original ZIQ.</p><label for="key">Secret key</label><input id="key" type="number" min="0" value="0"><button id="gen">Make a new code</button><p id="kmsg" role="status"></p></section>
+<footer>Made for curious minds · ZIQ Code Machine<br>Browser test edition · no installation required</footer>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+ <a href="#home"><span class="ico">⌘</span><span>Code</span></a>
+ <a href="#letters"><span class="ico">Aa</span><span>Letters</span></a>
+ <a href="#numbers"><span class="ico">123</span><span>Numbers</span></a>
+ <a href="#languages"><span class="ico">文</span><span>Languages</span></a>
+ <a href="#newcode"><span class="ico">⚙</span><span>New code</span></a>
+</nav>
+<script>
+const $=i=>document.getElementById(i);
+const chars=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~₹€£¥•√π÷×¶∆°©®™✓§"];
+const base="K7 M2 X9 P4 Z1 R8 T3 V6 Q5 L0 B9 N4 H2 D8 W3 F7 J1 C6 Y5 G0 S2 A8 E4 U6 O9 I3".split(" ");
+for(let i=0;base.length<chars.length;i++)base.push((Math.floor(i/26)+1)+String.fromCharCode(65+i%26));
+let enc={},dec={},key=0,tab="";
+const code=ch=>enc[ch]||"{"+(ch.codePointAt(0)+key).toString(36)+"}";
+const uncode=p=>{const n=parseInt(p.slice(1,-1),36)-key;return n>=0&&n<=0x10ffff?String.fromCodePoint(n):"?"};
+function item(list,text){const li=document.createElement("li");li.textContent=text;list.append(li)}
+function build(k){
+const c=[...base];key=k>>>0;let x=key;
+if(x)for(let i=c.length-1;i>0;i--){x=(Math.imul(x,1664525)+1013904223)>>>0;const j=Math.floor(x/4294967296*(i+1));[c[i],c[j]]=[c[j],c[i]]}
+enc={};dec={};$("abc").textContent=$("nums").textContent="";
+chars.forEach((ch,i)=>{enc[ch]=c[i];dec[c[i]]=ch;item(/[0-9]/.test(ch)?$("nums"):$("abc"),ch+" "+c[i])});
+run();$("kmsg").textContent="Now using key "+k+".";draw()}
+$("key").onchange=()=>build(+$("key").value||0);
+$("gen").onclick=()=>{$("key").value=1+Math.floor(Math.random()*999999);build(+$("key").value)};
+const RX=/\{[0-9a-z]+\}|\/|[^\s\/{}]{2}/gi;
+const isTok=p=>p==="/"||p[0]==="{"||p.toUpperCase() in dec;
+function encodeText(t){return[...t.replace(/[‘’]/g,"'").replace(/[“”]/g,'"')].map(ch=>{if(ch===" ")return"/";if(ch==="\n")return ch;if(/[a-z]/.test(ch))return enc[ch.toUpperCase()].toLowerCase();return code(ch)}).join("")}
+function decodeText(t){return(t.match(/\{[0-9a-z]+\}|\/|\n|[^\s\/{}]{2}/gi)||[]).map(p=>{if(p==="/")return" ";if(p==="\n")return p;if(p[0]==="{")return uncode(p.toLowerCase());const ch=dec[p.toUpperCase()];return /[a-z]/.test(p)?ch.toLowerCase():ch}).join("")}
+function isCode(t){const found=t.match(RX)||[];const rest=t.replace(RX,"").replace(/\s/g,"");return found.length>0&&found.every(isTok)&&(rest===""||/^([a-z0-9]|\{[0-9a-z]*)$/i.test(rest)&&t.trimEnd().endsWith(rest))}
+function run(){const t=$("in").value,c=isCode(t);$("out").value=c?decodeText(t):encodeText(t);$("msg").textContent=t?(c?"Code detected: showing text.":"Text detected: showing code."):""}
+$("in").oninput=run;
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("out").value);$("msg").textContent="Copied"}catch(x){$("out").select();$("msg").textContent="Press and hold the result to copy it."}};
+const az="A B C D E F G H I J K L M N O P Q R S T U V W X Y Z";
+const L={
+"English":az,
+"Bengali (বাংলা)":"অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ ক খ গ ঘ ঙ চ ছ জ ঝ ঞ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম য র ল শ ষ স হ ড় ঢ় য়",
+"Hindi (हिन्दी)":"अ आ इ ई उ ऊ ऋ ए ऐ ओ औ क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह",
+"Russian (Русский)":"А Б В Г Д Е Ё Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я",
+"German (Deutsch)":az+" Ä Ö Ü ß",
+"Spanish (Español)":az.replace("N","N Ñ"),
+"Korean (한국어)":"ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ",
+"Chinese (中文)":"一 二 三 四 五 六 七 八 九 十 人 大 小 中 山 水 火 木 日 月 口 手 我 你 好",
+"Japanese (日本語)":"あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の は ひ ふ へ ほ ま み む め も や ゆ よ ら り る れ ろ わ を ん",
+"Jordanian Arabic (العربية)":"ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي"};
+const D={"Bengali":"০১২৩৪৫৬৭৮৯","Hindi":"०१२३४५६७८९","Jordanian":"٠١٢٣٤٥٦٧٨٩","Chinese":"〇一二三四五六七八九"};
+$("lang").add(new Option("Choose a language",""));
+Object.keys(L).forEach(n=>$("lang").add(new Option(n)));
+function draw(){const n=$("lang").value,f=n.split(" ")[0];$("set").textContent="";$("pickb").hidden=!n;$("note").textContent="";if(!n||!tab)return;
+$("set").dir=f==="Jordanian"&&tab==="a"?"rtl":"ltr";
+(tab==="a"?L[n].split(" "):[...(D[f]||"0123456789")]).forEach(l=>item($("set"),l+"\n"+[...l].map(code).join("")));
+if(tab==="a"&&f==="Chinese")$("note").textContent="Chinese has no alphabet. These are common characters.";
+if(tab==="a"&&f==="Japanese")$("note").textContent="These are the basic hiragana."}
+$("lang").onchange=()=>{tab="";draw()};
+$("ab").onclick=()=>{tab="a";draw()};
+$("nb").onclick=()=>{tab="n";draw()};
+function show(){const h=location.hash.slice(1),v=["letters","numbers","languages","newcode"].includes(h)?h:"home";document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="v-"+v);document.querySelectorAll(".bottom-nav a").forEach(a=>{if(a.hash==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});$("menu").open=false;$("x").hidden=true}
+onhashchange=show;
+$("themeToggle").onclick=()=>{const dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"light";$("themeToggle").textContent=dark?"☼":"◐"};
+build(0);show();
+</script>
+</body>
+</html>
